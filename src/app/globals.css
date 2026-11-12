@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --background: #050506;
+    --foreground: #f4f4f5;
+    --card: #0d0d11;
+    --card-foreground: #f4f4f5;
+    --card-hover: #14141a;
+    --border: #22222a;
+    --input: #1a1a22;
+    --ring: #f5a623;
+    --vulcan-gold: #f5a623;
+    --vulcan-orange: #ff4500;
+    --vulcan-ember: #e8590c;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "rlig" 1, "calt" 1;
+    overflow-x: hidden;
+  }
+
+  /* Custom Forge Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #08080a;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #272730;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3f3f4c;
+  }
+}
+
+/* Pulse and Forge Animations */
+@keyframes flame-glow {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.05);
+  }
+}
+
+.animate-flame-glow {
+  animation: flame-glow 4s ease-in-out infinite;
+}
