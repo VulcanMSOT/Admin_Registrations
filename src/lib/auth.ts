@@ -1,5 +1,6 @@
 import { createClient } from './supabase/server';
 import { createAdminClient } from './supabase/admin';
+import { getDbPool } from './db';
 
 /**
  * Checks whether a given email is explicitly permitted to access the admin portal.
@@ -19,7 +20,23 @@ export async function isEmailAllowlisted(email: string | null | undefined): Prom
     return true;
   }
 
-  // 2. Check the `public.admins` database table
+  // 2. Direct DB Pool check on public.admins
+  const pool = getDbPool();
+  if (pool) {
+    try {
+      const res = await pool.query(
+        'SELECT 1 FROM public.admins WHERE lower(email) = lower($1) LIMIT 1;',
+        [normalizedEmail]
+      );
+      if (res.rows && res.rows.length > 0) {
+        return true;
+      }
+    } catch (poolErr) {
+      console.warn('[DB Pool Auth check warning]', poolErr);
+    }
+  }
+
+  // 3. Check the `public.admins` database table via Supabase client
   try {
     const adminClient = createAdminClient();
     if (adminClient) {
@@ -84,3 +101,4 @@ export async function getCurrentAdmin() {
     return null;
   }
 }
+

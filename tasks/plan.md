@@ -59,3 +59,4 @@ We slice vertically by functionality to ensure every phase builds a working, ver
    - Comprehensive `README.md` covering setup, adding admins, connecting public form, RLS explanation, and Vercel deployment.
    - Alignment instructions with the main Vulcan enrollment form (`submitEnrollment`).
    - Clean production build verification (`npm run build`).
+

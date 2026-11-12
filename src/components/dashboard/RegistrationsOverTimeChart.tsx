@@ -90,3 +90,4 @@ export function RegistrationsOverTimeChart({ data }: RegistrationsOverTimeChartP
     </div>
   );
 }
+

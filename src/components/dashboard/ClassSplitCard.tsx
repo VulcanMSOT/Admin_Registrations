@@ -65,3 +65,4 @@ export function ClassSplitCard({ class2029, class2030 }: ClassSplitCardProps) {
     </Card>
   );
 }
+

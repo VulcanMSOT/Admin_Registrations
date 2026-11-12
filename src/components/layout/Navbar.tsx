@@ -108,3 +108,4 @@ export function Navbar({ adminEmail = 'admin@vulcanmsot.com', isRealtimeActive =
     </header>
   );
 }
+

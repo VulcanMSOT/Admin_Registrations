@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { getDbPool } from '@/lib/db';
 import { Registration } from '@/lib/types';
 import { annotateDuplicates } from '@/lib/utils';
 
@@ -118,6 +119,25 @@ const FALLBACK_SEED: Registration[] = [
 
 export async function GET() {
   try {
+    // 1. Direct PostgreSQL Pool Query (fastest, bypassing RLS overhead for admin API)
+    const pool = getDbPool();
+    if (pool) {
+      try {
+        const result = await pool.query(
+          'SELECT * FROM public.enrollment_registrations ORDER BY created_at DESC;'
+        );
+        if (result.rows && result.rows.length > 0) {
+          return NextResponse.json({
+            registrations: annotateDuplicates(result.rows as Registration[]),
+            source: 'database_direct',
+          });
+        }
+      } catch (poolErr) {
+        console.warn('[Direct DB Pool Warning, falling back to Supabase client]', poolErr);
+      }
+    }
+
+    // 2. Fallback to Supabase Client
     const adminClient = createAdminClient();
     const supabase = adminClient || (await createClient());
 
@@ -127,7 +147,6 @@ export async function GET() {
       .order('created_at', { ascending: false });
 
     if (error || !data || data.length === 0) {
-      // If table doesn't exist yet or has no rows, deliver annotated fallback dataset
       return NextResponse.json({
         registrations: annotateDuplicates(FALLBACK_SEED),
         source: 'seed_fallback',
@@ -187,3 +206,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Failed to record registration' }, { status: 500 });
   }
 }
+

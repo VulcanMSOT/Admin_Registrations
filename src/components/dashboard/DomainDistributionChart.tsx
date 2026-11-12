@@ -100,3 +100,4 @@ export function DomainDistributionChart({ data }: DomainDistributionChartProps) 
     </div>
   );
 }
+

@@ -101,3 +101,4 @@ INSERT INTO public.enrollment_registrations (reference_id, name, class_year, dom
     'Exceptional polymath profile. Accepted into Core leadership pipeline.',
     NOW() - INTERVAL '4 days 2 hours'
 );
+

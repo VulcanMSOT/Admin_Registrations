@@ -58,3 +58,4 @@ export interface RegistrationFilterState {
   status: 'all' | RegistrationStatus;
   dateSort: 'newest' | 'oldest' | 'name-asc' | 'name-desc';
 }
+

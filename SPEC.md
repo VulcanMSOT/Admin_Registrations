@@ -128,3 +128,4 @@ Admin_Registrations/
 - **Always:** Use TypeScript strict types for all database models; protect all administrative endpoints behind authentication & email allowlists; verify build before commits.
 - **Ask First:** Deleting existing database columns; modifying core applicant data other than status and notes.
 - **Never:** Expose `SUPABASE_SERVICE_ROLE_KEY` to client components (must only use `process.env.SUPABASE_SERVICE_ROLE_KEY` in server routes).
+

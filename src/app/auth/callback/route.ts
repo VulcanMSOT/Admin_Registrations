@@ -17,3 +17,4 @@ export async function GET(request: Request) {
   // Return to login with error if token exchange failed
   return NextResponse.redirect(`${origin}/login?error=auth_exchange_failed`);
 }
+

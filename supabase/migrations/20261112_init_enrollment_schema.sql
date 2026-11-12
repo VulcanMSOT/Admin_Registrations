@@ -127,6 +127,12 @@ CREATE POLICY "Admins can delete registrations"
     TO authenticated
     USING (public.is_admin());
 
+-- Grants for roles
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT INSERT ON TABLE public.enrollment_registrations TO anon, authenticated;
+GRANT SELECT, UPDATE, DELETE ON TABLE public.enrollment_registrations TO authenticated;
+GRANT SELECT ON TABLE public.admins TO authenticated;
+
 -- ==============================================================================
 -- REALTIME PUBLICATION
 -- Enable Supabase Realtime publication for live dashboard updates
@@ -140,3 +146,4 @@ BEGIN
         ALTER PUBLICATION supabase_realtime ADD TABLE public.enrollment_registrations;
     END IF;
 END $$;
+
