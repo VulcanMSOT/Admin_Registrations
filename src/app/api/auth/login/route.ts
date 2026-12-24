@@ -7,10 +7,14 @@ export async function POST(request: Request) {
   try {
     const ip = request.headers.get('x-forwarded-for') || 'local-client';
     const body = await request.json();
-    const { email, password, mode } = body; // mode: 'password' | 'magic_link'
+    const { email, password } = body;
 
     if (!email || typeof email !== 'string') {
       return NextResponse.json({ error: 'Valid email address is required' }, { status: 400 });
+    }
+
+    if (!password || typeof password !== 'string') {
+      return NextResponse.json({ error: 'Password is required' }, { status: 400 });
     }
 
     const normalizedEmail = email.trim().toLowerCase();
@@ -42,31 +46,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // 3. Authenticate with Supabase
+    // 3. Authenticate with Supabase via Email and Password
     const supabase = await createClient();
-
-    if (mode === 'magic_link') {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: normalizedEmail,
-        options: {
-          emailRedirectTo: `${new URL(request.url).origin}/auth/callback`,
-        },
-      });
-
-      if (error) {
-        return NextResponse.json({ error: error.message }, { status: 400 });
-      }
-
-      return NextResponse.json({
-        success: true,
-        message: 'A secure magic link has been dispatched to your email.',
-      });
-    }
-
-    // Default: Email and Password login
-    if (!password) {
-      return NextResponse.json({ error: 'Password is required' }, { status: 400 });
-    }
 
     const { data, error } = await supabase.auth.signInWithPassword({
       email: normalizedEmail,

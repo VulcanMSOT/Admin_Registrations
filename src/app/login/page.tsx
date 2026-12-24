@@ -1,29 +1,22 @@
 'use client';
 
 import React, { useState, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { Shield, KeyRound, Mail, Sparkles, AlertTriangle, ArrowRight, Loader2 } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { Shield, KeyRound, Mail, AlertTriangle, ArrowRight, Loader2 } from 'lucide-react';
 
 function LoginFormContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get('redirectTo') || '/';
-  const urlError = searchParams.get('error');
 
-  const [mode, setMode] = useState<'password' | 'magic_link'>('password');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState(
-    urlError === 'auth_exchange_failed' ? 'Magic link verification failed or expired. Please try again.' : ''
-  );
-  const [successMessage, setSuccessMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
   const [rateLimited, setRateLimited] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
-    setSuccessMessage('');
     setLoading(true);
 
     try {
@@ -33,7 +26,6 @@ function LoginFormContent() {
         body: JSON.stringify({
           email: email.trim(),
           password,
-          mode,
         }),
       });
 
@@ -46,13 +38,7 @@ function LoginFormContent() {
         return;
       }
 
-      if (mode === 'magic_link') {
-        setSuccessMessage(data.message || 'Check your inbox for a secure login link.');
-        setLoading(false);
-      } else {
-        router.push(redirectTo);
-        router.refresh();
-      }
+      window.location.href = redirectTo || '/';
     } catch {
       setErrorMessage('Network connection error. Please check your connection and retry.');
       setLoading(false);
@@ -90,51 +76,11 @@ function LoginFormContent() {
         <div className="bg-[#0e0e12]/90 backdrop-blur-xl border border-zinc-800/80 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/80 relative">
           <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-amber-500/40 to-transparent" />
 
-          {/* Mode Switcher */}
-          <div className="grid grid-cols-2 gap-1 p-1 bg-zinc-900/80 rounded-lg border border-zinc-800 text-xs font-medium mb-6">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('password');
-                setErrorMessage('');
-              }}
-              className={`py-1.5 rounded-md transition-all ${
-                mode === 'password'
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30 shadow-sm'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              Password Login
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('magic_link');
-                setErrorMessage('');
-              }}
-              className={`py-1.5 rounded-md transition-all ${
-                mode === 'magic_link'
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30 shadow-sm'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              Magic Link (OTP)
-            </button>
-          </div>
-
           {/* Error Banner */}
           {errorMessage && (
             <div className="mb-5 p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
               <div className="flex-1">{errorMessage}</div>
-            </div>
-          )}
-
-          {/* Success Banner */}
-          {successMessage && (
-            <div className="mb-5 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-start gap-2.5">
-              <Sparkles className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-              <div className="flex-1">{successMessage}</div>
             </div>
           )}
 
@@ -158,30 +104,28 @@ function LoginFormContent() {
               </div>
             </div>
 
-            {mode === 'password' && (
-              <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Password
-                </label>
-                <div className="relative">
-                  <KeyRound className="absolute left-3 top-2.5 w-4 h-4 text-zinc-500" />
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    disabled={loading || rateLimited}
-                    className="w-full bg-zinc-950/70 border border-zinc-800 rounded-lg pl-9 pr-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/30 transition-all disabled:opacity-50"
-                  />
-                </div>
+            <div>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                Password
+              </label>
+              <div className="relative">
+                <KeyRound className="absolute left-3 top-2.5 w-4 h-4 text-zinc-500" />
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  disabled={loading || rateLimited}
+                  className="w-full bg-zinc-950/70 border border-zinc-800 rounded-lg pl-9 pr-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/30 transition-all disabled:opacity-50"
+                />
               </div>
-            )}
+            </div>
 
             <button
               type="submit"
               disabled={loading || rateLimited}
-              className="w-full mt-2 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-zinc-950 font-semibold text-sm hover:from-amber-400 hover:to-orange-400 active:scale-[0.99] transition-all shadow-[0_0_20px_rgba(245,166,35,0.25)] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full mt-2 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-zinc-950 font-semibold text-sm hover:from-amber-400 hover:to-orange-400 active:scale-[0.99] transition-all shadow-[0_0_20px_rgba(245,166,35,0.25)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {loading ? (
                 <>
@@ -190,7 +134,7 @@ function LoginFormContent() {
                 </>
               ) : (
                 <>
-                  <span>{mode === 'password' ? 'Sign In to Console' : 'Send Magic Link'}</span>
+                  <span>Sign In to Console</span>
                   <ArrowRight className="w-4 h-4 text-zinc-950" />
                 </>
               )}

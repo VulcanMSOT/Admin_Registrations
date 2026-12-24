@@ -284,43 +284,52 @@ export default function OverviewPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="divide-y divide-zinc-800/60 text-xs">
-              {registrations.slice(0, 5).map((reg) => {
-                const statusMeta = STATUS_META[reg.status] || STATUS_META.new;
-                return (
-                  <Link
-                    key={reg.id}
-                    href="/registrations"
-                    className="flex items-center justify-between p-4 hover:bg-zinc-900/60 transition-colors group"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-sm text-zinc-100 group-hover:text-amber-300 transition-colors">
-                          {reg.name}
-                        </span>
-                        {reg.is_duplicate && (
-                          <DuplicateBadge count={reg.duplicate_count} />
-                        )}
+            {registrations.length === 0 ? (
+              <div className="p-8 text-center text-zinc-500">
+                <p className="text-xs font-medium text-zinc-400">No candidate submissions recorded yet.</p>
+                <p className="text-[11px] text-zinc-600 mt-1">
+                  Incoming registrations from the public enrollment form will appear here in real time.
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-zinc-800/60 text-xs">
+                {registrations.slice(0, 5).map((reg) => {
+                  const statusMeta = STATUS_META[reg.status] || STATUS_META.new;
+                  return (
+                    <Link
+                      key={reg.id}
+                      href="/registrations"
+                      className="flex items-center justify-between p-4 hover:bg-zinc-900/60 transition-colors group"
+                    >
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-sm text-zinc-100 group-hover:text-amber-300 transition-colors">
+                            {reg.name}
+                          </span>
+                          {reg.is_duplicate && (
+                            <DuplicateBadge count={reg.duplicate_count} />
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 text-[11px] text-zinc-500 mt-0.5">
+                          <span className="font-mono text-amber-400/80">{reg.reference_id}</span>
+                          <span>•</span>
+                          <span>Class of {reg.class_year}</span>
+                          <span>•</span>
+                          <span>{formatRelativeTime(reg.created_at)}</span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2 text-[11px] text-zinc-500 mt-0.5">
-                        <span className="font-mono text-amber-400/80">{reg.reference_id}</span>
-                        <span>•</span>
-                        <span>Class of {reg.class_year}</span>
-                        <span>•</span>
-                        <span>{formatRelativeTime(reg.created_at)}</span>
-                      </div>
-                    </div>
 
-                    <div className="flex items-center gap-2">
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusMeta.badgeClass}`}>
-                        {statusMeta.label}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-zinc-600 group-hover:text-zinc-300 transition-colors" />
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
+                      <div className="flex items-center gap-2">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusMeta.badgeClass}`}>
+                          {statusMeta.label}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5 text-zinc-600 group-hover:text-zinc-300 transition-colors" />
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

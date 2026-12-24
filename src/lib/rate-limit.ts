@@ -19,6 +19,15 @@ export function checkRateLimit(
   identifier: string,
   options: RateLimitOptions = {}
 ): { success: boolean; remaining: number; resetInMs: number } {
+  // Relax rate limit in local development to prevent lockouts during setup & testing
+  if (process.env.NODE_ENV !== 'production') {
+    return {
+      success: true,
+      remaining: 99,
+      resetInMs: 0,
+    };
+  }
+
   const limit = options.limit ?? 5;
   const windowMs = options.windowMs ?? 5 * 60 * 1000;
   const now = Date.now();

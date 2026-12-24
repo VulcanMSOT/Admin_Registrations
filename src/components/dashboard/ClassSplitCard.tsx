@@ -8,9 +8,9 @@ export interface ClassSplitCardProps {
 }
 
 export function ClassSplitCard({ class2029, class2030 }: ClassSplitCardProps) {
-  const total = class2029 + class2030 || 1;
-  const pct2029 = Math.round((class2029 / total) * 100);
-  const pct2030 = 100 - pct2029;
+  const totalCandidates = class2029 + class2030;
+  const pct2029 = totalCandidates > 0 ? Math.round((class2029 / totalCandidates) * 100) : 0;
+  const pct2030 = totalCandidates > 0 ? 100 - pct2029 : 0;
 
   return (
     <Card className="border-zinc-800/80">
@@ -20,7 +20,7 @@ export function ClassSplitCard({ class2029, class2030 }: ClassSplitCardProps) {
             <GraduationCap className="w-4 h-4 text-amber-400" />
             <span>Class Distribution Split</span>
           </CardTitle>
-          <span className="text-xs font-mono text-zinc-400">{total} Total Candidates</span>
+          <span className="text-xs font-mono text-zinc-400">{totalCandidates} Total Candidates</span>
         </div>
         <CardDescription>
           Ratio between sophomore (2029) and freshman (2030) applicants.

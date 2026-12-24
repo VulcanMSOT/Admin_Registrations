@@ -31,3 +31,4 @@ export function getDbPool(): pg.Pool | null {
 
   return pool;
 }
+

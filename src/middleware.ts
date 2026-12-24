@@ -16,10 +16,10 @@ export async function middleware(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
-  // Bypass public static assets, robots, favicon, and auth callbacks
+  // Bypass public static assets, robots, favicon, and auth routes
   if (
     pathname.startsWith('/_next') ||
-    pathname.startsWith('/api/auth/callback') ||
+    pathname.startsWith('/api/auth') ||
     pathname === '/robots.txt' ||
     pathname === '/favicon.ico'
   ) {
@@ -35,53 +35,56 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
-  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
-    cookies: {
-      get(name: string) {
-        return request.cookies.get(name)?.value;
+  try {
+    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+      cookies: {
+        get(name: string) {
+          return request.cookies.get(name)?.value;
+        },
+        set(name: string, value: string, options: CookieOptions) {
+          request.cookies.set({ name, value, ...options });
+          response = NextResponse.next({
+            request: {
+              headers: request.headers,
+            },
+          });
+          response.cookies.set({ name, value, ...options });
+        },
+        remove(name: string, options: CookieOptions) {
+          request.cookies.set({ name, value: '' });
+          response = NextResponse.next({
+            request: {
+              headers: request.headers,
+            },
+          });
+          response.cookies.set({ name, value: '', ...options });
+        },
       },
-      set(name: string, value: string, options: CookieOptions) {
-        request.cookies.set({ name, value, ...options });
-        response = NextResponse.next({
-          request: {
-            headers: request.headers,
-          },
-        });
-        response.cookies.set({ name, value, ...options });
-      },
-      remove(name: string, options: CookieOptions) {
-        request.cookies.set({ name, value: '' });
-        response = NextResponse.next({
-          request: {
-            headers: request.headers,
-          },
-        });
-        response.cookies.set({ name, value: '', ...options });
-      },
-    },
-  });
+    });
 
-  // Verify auth session
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    // Verify auth session
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-  const isLoginPage = pathname === '/login' || pathname.startsWith('/login');
-  const isAuthApi = pathname.startsWith('/api/auth');
+    const isLoginPage = pathname === '/login' || pathname.startsWith('/login');
 
-  // If user is not authenticated and trying to access protected dashboard routes
-  if (!user && !isLoginPage && !isAuthApi) {
-    const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = '/login';
-    redirectUrl.searchParams.set('redirectTo', pathname);
-    return NextResponse.redirect(redirectUrl);
-  }
+    // If user is not authenticated and trying to access protected dashboard routes
+    if (!user && !isLoginPage) {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = '/login';
+      redirectUrl.searchParams.set('redirectTo', pathname);
+      return NextResponse.redirect(redirectUrl);
+    }
 
-  // If user is already authenticated and trying to access login page
-  if (user && isLoginPage) {
-    const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = '/';
-    return NextResponse.redirect(redirectUrl);
+    // If user is already authenticated and trying to access login page
+    if (user && isLoginPage) {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = '/';
+      return NextResponse.redirect(redirectUrl);
+    }
+  } catch (authErr) {
+    console.warn('[Middleware auth error]', authErr);
   }
 
   return response;

@@ -59,6 +59,7 @@ export function RegistrationsOverTimeChart({ data }: RegistrationsOverTimeChartP
             tickLine={false}
             axisLine={false}
             allowDecimals={false}
+            domain={[0, 'auto']}
           />
           <Tooltip
             content={({ active, payload }) => {

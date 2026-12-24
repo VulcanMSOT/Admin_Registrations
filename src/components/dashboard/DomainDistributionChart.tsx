@@ -29,7 +29,7 @@ export function DomainDistributionChart({ data }: DomainDistributionChartProps) 
     setMounted(true);
   }, []);
 
-  const total = data.reduce((acc, curr) => acc + curr.count, 0) || 1;
+  const sum = data.reduce((acc, curr) => acc + curr.count, 0);
 
   if (!mounted) {
     return (
@@ -57,12 +57,13 @@ export function DomainDistributionChart({ data }: DomainDistributionChartProps) 
               tickLine={false}
               axisLine={false}
               allowDecimals={false}
+              domain={[0, 'auto']}
             />
             <Tooltip
               content={({ active, payload }) => {
                 if (active && payload && payload.length) {
                   const item = payload[0].payload as DomainDataPoint;
-                  const pct = Math.round((item.count / total) * 100);
+                  const pct = sum > 0 ? Math.round((item.count / sum) * 100) : 0;
                   return (
                     <div className="bg-[#121218] border border-zinc-700 rounded-lg p-2.5 shadow-xl text-xs">
                       <p className="font-semibold text-zinc-200">{item.label}</p>
@@ -87,7 +88,7 @@ export function DomainDistributionChart({ data }: DomainDistributionChartProps) 
       {/* Percentage Indicators */}
       <div className="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-800/80">
         {data.map((item) => {
-          const pct = Math.round((item.count / total) * 100);
+          const pct = sum > 0 ? Math.round((item.count / sum) * 100) : 0;
           return (
             <div key={item.domain} className="text-center p-2 rounded-lg bg-zinc-950/50 border border-zinc-800/60">
               <div className="text-[10px] text-zinc-400 truncate">{item.label}</div>
